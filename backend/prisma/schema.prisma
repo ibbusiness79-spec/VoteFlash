@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PollType {
+  yes_no
+  multi
+  scale_1_5
+}
+
+enum QuestionStatus {
+  pending
+  approved
+  rejected
+}
+
+model Event {
+  id             String     @id @default(cuid())
+  title          String
+  eventDate      DateTime?
+  location       String?
+  allowPoll      Boolean    @default(true)
+  allowQuestions Boolean    @default(true)
+  shortCode      String?    @unique
+  isLive         Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  polls          Poll[]
+  questions      Question[]
+}
+
+model Poll {
+  id        String       @id @default(cuid())
+  eventId   String
+  question  String
+  type      PollType
+  isOpen    Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  event     Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  options   PollOption[]
+
+  @@index([eventId])
+}
+
+model PollOption {
+  id        String   @id @default(cuid())
+  pollId    String
+  label     String
+  voteCount Int      @default(0)
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  @@index([pollId])
+}
+
+model Question {
+  id        String         @id @default(cuid())
+  eventId   String
+  content   String
+  status    QuestionStatus @default(pending)
+  upvotes   Int            @default(0)
+  createdAt DateTime       @default(now())
+  event     Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+}

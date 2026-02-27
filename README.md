@@ -44,3 +44,29 @@ VITE_API_URL=http://localhost:3000
 - Blanc: `#FFFFFF`
 - Vert: `#16A34A`
 - Rouge: `#DC2626`
+
+## Deploiement
+
+### Backend sur Render
+1. Creer un **Web Service** Render connecte a ce repo.
+2. Configurer:
+   - `Root Directory`: `backend`
+   - `Build Command`: `npm install && npm run prisma:generate && npm run build`
+   - `Start Command`: `npm run start:prod`
+3. Variables d'environnement Render:
+   - `DATABASE_URL` = URL PostgreSQL Render
+   - `FRONTEND_PUBLIC_URL` = URL Vercel frontend (ex: `https://voteflash.vercel.app`)
+   - `NODE_ENV` = `production`
+4. Apres creation de la base, executer une fois:
+   - `npm run prisma:push`
+   Tu peux le faire en Render Shell ou en ajoutant temporairement au Build Command.
+
+### Frontend sur Vercel
+1. Importer le repo dans Vercel.
+2. Configurer:
+   - `Root Directory`: `frontend`
+   - `Build Command`: `npm run build`
+   - `Output Directory`: `dist`
+3. Variable d'environnement Vercel:
+   - `VITE_API_URL` = URL Render backend (ex: `https://voteflash-api.onrender.com`)
+4. Le fichier `frontend/vercel.json` gere la redirection SPA pour les routes React.
